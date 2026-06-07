@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boyfriend Or Bye - A SWOT Analysis for Your Heart</title>
+    <meta name="description" content="Boyfriend Or Bye - A fun SWOT analysis quiz for girlfriends. Should you stay or go? Take this 3-minute quiz and find out!">
+    <meta name="keywords" content="relationship quiz, should I break up, boyfriend quiz, stay or leave, SWOT relationship, love quiz">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.0.24/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/index.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #fdf4ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .slide-up { animation: slideUp 0.4s ease-out forwards; }
+        .scale-in { animation: scaleIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .option-btn { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .option-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -4px rgba(236, 72, 153, 0.2); }
+        .option-btn.selected { border-color: #ec4899; background: linear-gradient(135deg, #fdf2f8, #fce7f3); transform: scale(1.02); }
+        .progress-fill { transition: width 0.4s ease-out; }
+        .hidden-view { display: none !important; }
+        input[type="text"], input[type="number"] { transition: border-color 0.2s ease; }
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none; border-color: #ec4899; box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.12);
+        }
+        .coffee-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .coffee-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.4); }
+        .coffee-steam { animation: steam 2s ease-in-out infinite; }
+        @keyframes steam { 0%, 100% { transform: translateY(0); opacity: 0.7; } 50% { transform: translateY(-2px); opacity: 1; } }
+
+        @media (orientation: portrait) {
+            .view-container { min-height: 100vh; padding: 1rem; display: flex; align-items: flex-start; justify-content: center; }
+            .quiz-board { width: 100%; max-width: 520px; margin: 0 auto; }
+            .disclaimer-layout { display: flex; flex-direction: column; gap: 1.25rem; }
+            .disclaimer-image-wrap { width: 100%; max-width: 320px; margin: 0 auto; }
+            .disclaimer-image-wrap img { width: 100%; height: auto; max-height: 280px; object-fit: cover; }
+            .disclaimer-text { text-align: center; }
+            .disclaimer-text h1 { font-size: 2.25rem; }
+            .disclaimer-text p.subtitle { font-size: 1rem; }
+            .disclaimer-note { padding: 1rem; }
+            .user-form { padding: 1.25rem; }
+            .quiz-inner { padding: 1.25rem; }
+            .quiz-inner h2 { font-size: 1.5rem; }
+            .result-inner { padding: 1.5rem; }
+            .result-inner h2 { font-size: 2rem; }
+            .swot-grid { grid-template-columns: 1fr 1fr; }
+            .options-grid { grid-template-columns: 1fr; }
+            .coffee-section { flex-direction: column; }
+        }
+
+        @media (orientation: landscape) {
+            .view-container { min-height: 100vh; padding: 0.5rem; display: flex; align-items: center; justify-content: center; }
+            .quiz-board { width: 98vw; max-width: 1400px; max-height: 96vh; overflow-y: auto; overflow-x: hidden; }
+            .disclaimer-layout { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: center; padding: 1.5rem; }
+            .disclaimer-image-wrap { width: 100%; display: flex; justify-content: center; }
+            .disclaimer-image-wrap img { width: 100%; max-width: 420px; height: auto; max-height: 500px; object-fit: cover; }
+            .disclaimer-text { text-align: left; }
+            .disclaimer-text h1 { font-size: 3.5rem; }
+            .disclaimer-text p.subtitle { font-size: 1.2rem; }
+            .disclaimer-note { padding: 1.25rem; }
+            .user-form { padding: 1.25rem; }
+            .quiz-inner { padding: 1.5rem 2rem; }
+            .quiz-inner h2 { font-size: 2rem; }
+            .result-inner { padding: 1.75rem 2rem; }
+            .result-inner h2 { font-size: 2.75rem; }
+            .swot-grid { grid-template-columns: repeat(4, 1fr); }
+            .options-grid { grid-template-columns: 1fr 1fr; }
+            .quiz-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+            .quiz-left { position: sticky; top: 0; }
+            .coffee-section { flex-direction: row; }
+        }
+
+        .quiz-board::-webkit-scrollbar { width: 6px; }
+        .quiz-board::-webkit-scrollbar-track { background: transparent; }
+        .quiz-board::-webkit-scrollbar-thumb { background: rgba(236, 72, 153, 0.3); border-radius: 3px; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Disclaimer & Input View -->
+    <div id="disclaimer-view" class="view-container fade-in">
+        <div class="quiz-board bg-white/85 backdrop-blur-lg rounded-3xl shadow-xl scale-in">
+            <div class="disclaimer-layout">
+                <div class="disclaimer-image-wrap">
+                    <img src="https://image.qwenlm.ai/public_source/44f4fadc-1dcd-4d68-83a5-06cddca45b5c/10952bb8b-f98c-4747-9e2d-0f3366d9b712.png" alt="Thoughtful woman reflecting">
+                </div>
+                <div class="disclaimer-text">
+                    <h1 class="font-serif text-pink-900 mb-1">Boyfriend Or Bye?</h1>
+                    <p class="subtitle text-purple-700 font-medium mb-5">A SWOT Analysis for Your Heart</p>
+
+                    <div class="disclaimer-note bg-gradient-to-r from-pink-50 to-purple-50 rounded-2xl border border-pink-100 mb-5">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl">💌</span>
+                            <div>
+                                <h2 class="font-bold text-pink-900 text-base mb-2">A Note Before We Begin</h2>
+                                <p class="text-slate-700 leading-relaxed text-sm">Hey beautiful. This quiz is designed to be a gentle mirror for your heart — fun, but with a touch of realness. Relationships are deeply personal, and no algorithm can replace your intuition.</p>
+                                <p class="text-slate-700 leading-relaxed text-sm mt-2"><strong>The choices are always yours.</strong> Use this as a space for reflection, not a final verdict. You deserve love that feels safe, joyful, and true to who you are. Trust your gut.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="user-form bg-white rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">About You</h3>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Nickname</label>
+                            <input type="text" id="nickname" placeholder="What should we call you?" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder-slate-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Age</label>
+                            <input type="number" id="age" placeholder="Your age" min="13" max="120" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder-slate-400">
+                        </div>
+                        <div class="pt-1">
+                            <label class="flex items-start gap-2.5 cursor-pointer group">
+                                <input type="checkbox" id="consent" class="mt-0.5 w-4 h-4 text-pink-500 rounded border-slate-300 focus:ring-pink-500 cursor-pointer">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-800 transition-colors leading-snug">I understand this is for reflection and fun only, and that the final choice is always mine.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="validation-error" class="hidden-view text-red-500 text-xs mb-2 font-medium"></div>
+
+                    <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold py-3 px-6 rounded-full text-sm shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 mt-2">I'm Ready to Reflect</button>
+                    <p class="text-[10px] text-slate-400 mt-2 text-center">Takes about 3 minutes - 16 honest questions</p>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                        <a href="https://buymeacoffee.com/" target="_blank" rel="noopener noreferrer" class="coffee-btn inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold py-2.5 px-5 rounded-full text-xs shadow-md">
+                            <span class="text-lg coffee-steam">☕</span>
+                            <span>Buy me a coffee</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                        <p class="text-[10px] text-slate-400 mt-2">If this helped you reflect, a coffee would be lovely </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz View -->
+    <div id="quiz-view" class="view-container hidden-view">
+        <div class="quiz-board bg-white/85 backdrop-blur-lg rounded-3xl shadow-xl slide-up">
+            <div class="quiz-inner">
+                <div class="quiz-layout">
+                    <div class="quiz-left">
+                        <div class="mb-5">
+                            <div class="flex justify-between text-xs font-medium text-slate-500 mb-2">
+                                <span id="progress-text">Question 1 of 16</span>
+                                <span id="category-badge" class="bg-pink-100 text-pink-700 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">Strengths</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-1.5">
+                                <div id="progress-bar" class="progress-fill bg-gradient-to-r from-pink-500 to-purple-500 h-1.5 rounded-full" style="width: 6.25%"></div>
+                            </div>
+                        </div>
+                        <h2 id="question-text" class="font-serif text-slate-800 mb-5 leading-snug"></h2>
+                        <div class="hidden md:block bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-4 border border-pink-100">
+                            <p class="text-xs text-slate-600 italic">Take a deep breath. Answer honestly — there are no wrong answers, only your truth.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div id="options-container" class="options-grid grid gap-2.5 mb-6"></div>
+                        <div class="flex justify-between items-center pt-2">
+                            <button id="prev-btn" onclick="prevQuestion()" class="text-slate-500 hover:text-slate-700 font-medium text-sm flex items-center gap-1.5 transition-colors disabled:opacity-30">&larr; Back</button>
+                            <button id="next-btn" onclick="nextQuestion()" disabled class="bg-slate-200 text-slate-400 font-bold py-2.5 px-6 rounded-full text-sm transition-all duration-300 disabled:cursor-not-allowed">Next &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result View -->
+    <div id="result-view" class="view-container hidden-view">
+        <div class="quiz-board bg-white/85 backdrop-blur-lg rounded-3xl shadow-xl fade-in">
+            <div class="result-inner">
+                <div class="text-center mb-6">
+                    <span id="result-emoji" class="text-5xl mb-3 block"></span>
+                    <h2 id="result-title" class="font-serif mb-2"></h2>
+                    <p id="result-subtitle" class="text-base text-slate-600"></p>
+                </div>
+
+                <div class="bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-4 mb-5 border border-pink-100">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Your Heart Score</span>
+                        <span id="score-display" class="font-bold text-xl text-pink-600"></span>
+                    </div>
+                    <div class="w-full bg-white rounded-full h-2.5 mb-2">
+                        <div id="score-bar" class="h-2.5 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p id="score-description" class="text-xs text-slate-600 leading-relaxed"></p>
+                </div>
+
+                <div class="swot-grid grid gap-3 mb-6">
+                    <div class="bg-green-50 border border-green-100 rounded-xl p-3">
+                        <h3 class="font-bold text-green-800 text-xs mb-1">Strengths</h3>
+                        <p id="swot-s" class="text-xs text-green-700"></p>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-100 rounded-xl p-3">
+                        <h3 class="font-bold text-orange-800 text-xs mb-1">Weaknesses</h3>
+                        <p id="swot-w" class="text-xs text-orange-700"></p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-3">
+                        <h3 class="font-bold text-blue-800 text-xs mb-1">Opportunities</h3>
+                        <p id="swot-o" class="text-xs text-blue-700"></p>
+                    </div>
+                    <div class="bg-red-50 border border-red-100 rounded-xl p-3">
+                        <h3 class="font-bold text-red-800 text-xs mb-1">Threats</h3>
+                        <p id="swot-t" class="text-xs text-red-700"></p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 mb-5 border border-slate-100">
+                    <p class="text-center text-slate-600 text-xs leading-relaxed italic"><strong>Remember:</strong> This quiz is for fun and reflection. The real answer lives in your heart. No quiz result overrides your intuition. The choice is <strong>yours</strong>, always.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                    <button onclick="exportPDF()" class="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold py-2.5 px-5 rounded-full text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Export as PDF
+                    </button>
+                    <button onclick="restartQuiz()" class="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold py-2.5 px-5 rounded-full text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">Take It Again</button>
+                </div>
+                <button onclick="closeQuiz()" class="w-full bg-white border-2 border-slate-200 text-slate-700 font-bold py-2.5 px-5 rounded-full text-sm hover:border-pink-300 hover:bg-pink-50 transition-all duration-300 mb-4">I'm Done</button>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="coffee-section flex items-center justify-center gap-3">
+                        <a href="https://buymeacoffee.com/" target="_blank" rel="noopener noreferrer" class="coffee-btn inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold py-3 px-6 rounded-full text-sm shadow-lg">
+                            <span class="text-xl coffee-steam">☕</span>
+                            <span>Buy me a coffee</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-2 text-center">If this quiz helped you reflect, a coffee would be lovely 💛</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // STRENGTHS (4 questions)
+            {
+                category: "Strengths",
+                categoryColor: "bg-green-100 text-green-700",
+                question: "When you are vulnerable or having a bad day, how does he respond?",
+                options: [
+                    { text: "He listens patiently and makes me feel safe", score: 3 },
+                    { text: "He tries his best to comfort me", score: 2 },
+                    { text: "He gets uncomfortable or dismisses my feelings", score: 1 },
+                    { text: "He makes it about himself or invalidates me", score: 0 }
+                ],
+                swot: "S"
+            },
+            {
+                category: "Strengths",
+                categoryColor: "bg-green-100 text-green-700",
+                question: "Does he celebrate your successes and respect your boundaries?",
+                options: [
+                    { text: "Always - he is my biggest cheerleader", score: 3 },
+                    { text: "Mostly, though sometimes he is indifferent", score: 2 },
+                    { text: "Rarely - he often competes with me", score: 1 },
+                    { text: "Never - he undermines or ignores them", score: 0 }
+                ],
+                swot: "S"
+            },
+            {
+                category: "Strengths",
+                categoryColor: "bg-green-100 text-green-700",
+                question: "How does he treat you around his friends and family?",
+                options: [
+                    { text: "Proudly - he introduces me and includes me", score: 3 },
+                    { text: "Nicely, but I am still somewhat on the sidelines", score: 2 },
+                    { text: "He acts differently than when we are alone", score: 1 },
+                    { text: "He ignores me or treats me like I am not important", score: 0 }
+                ],
+                swot: "S"
+            },
+            {
+                category: "Strengths",
+                categoryColor: "bg-green-100 text-green-700",
+                question: "Does he remember the small details about you?",
+                options: [
+                    { text: "Yes - he remembers my favorite things and little stories", score: 3 },
+                    { text: "Sometimes - he tries but forgets occasionally", score: 2 },
+                    { text: "Rarely - I have to remind him of things I have shared", score: 1 },
+                    { text: "Never - he seems uninterested in the details of my life", score: 0 }
+                ],
+                swot: "S"
+            },
+
+            // WEAKNESSES (4 questions)
+            {
+                category: "Weaknesses",
+                categoryColor: "bg-orange-100 text-orange-700",
+                question: "How do you both handle disagreements or conflicts?",
+                options: [
+                    { text: "We talk it out calmly and find solutions", score: 3 },
+                    { text: "It is messy, but we eventually repair", score: 2 },
+                    { text: "He gets defensive or shuts down", score: 1 },
+                    { text: "He yells, insults, or gives the silent treatment", score: 0 }
+                ],
+                swot: "W"
+            },
+            {
+                category: "Weaknesses",
+                categoryColor: "bg-orange-100 text-orange-700",
+                question: "Is the emotional labor and effort in the relationship balanced?",
+                options: [
+                    { text: "Yes, we both invest equally", score: 3 },
+                    { text: "Ups and downs, but the baseline is caring", score: 2 },
+                    { text: "I do most of the emotional heavy lifting", score: 1 },
+                    { text: "Almost entirely one-sided", score: 0 }
+                ],
+                swot: "W"
+            },
+            {
+                category: "Weaknesses",
+                categoryColor: "bg-orange-100 text-orange-700",
+                question: "When he is wrong, does he apologize sincerely?",
+                options: [
+                    { text: "Yes - he owns it and makes it right", score: 3 },
+                    { text: "Sometimes - but it takes a while", score: 2 },
+                    { text: "Rarely - he deflects or makes excuses", score: 1 },
+                    { text: "Never - he always turns it back on me", score: 0 }
+                ],
+                swot: "W"
+            },
+            {
+                category: "Weaknesses",
+                categoryColor: "bg-orange-100 text-orange-700",
+                question: "How reliable is he with his promises and commitments?",
+                options: [
+                    { text: "Very reliable - his words match his actions", score: 3 },
+                    { text: "Mostly reliable, with occasional slip-ups", score: 2 },
+                    { text: "Often unreliable - he forgets or cancels", score: 1 },
+                    { text: "Very unreliable - I have stopped trusting his words", score: 0 }
+                ],
+                swot: "W"
+            },
+
+            // OPPORTUNITIES (4 questions)
+            {
+                category: "Opportunities",
+                categoryColor: "bg-blue-100 text-blue-700",
+                question: "Is he open to feedback, self-reflection, and growing together?",
+                options: [
+                    { text: "Yes, he is reflective and takes feedback well", score: 3 },
+                    { text: "Sometimes, when it is comfortable for him", score: 2 },
+                    { text: "Rarely - he resists change", score: 1 },
+                    { text: "Never - what you see is what you get", score: 0 }
+                ],
+                swot: "O"
+            },
+            {
+                category: "Opportunities",
+                categoryColor: "bg-blue-100 text-blue-700",
+                question: "Do your long-term values and visions for the future align?",
+                options: [
+                    { text: "Yes, we share similar core values and goals", score: 3 },
+                    { text: "Mostly, with some compromises", score: 2 },
+                    { text: "I am not sure, or we have major differences", score: 1 },
+                    { text: "No, our futures look completely different", score: 0 }
+                ],
+                swot: "O"
+            },
+            {
+                category: "Opportunities",
+                categoryColor: "bg-blue-100 text-blue-700",
+                question: "Can you be silly, playful, and have fun together?",
+                options: [
+                    { text: "Always - we laugh a lot and enjoy each other", score: 3 },
+                    { text: "Often - we have good times together", score: 2 },
+                    { text: "Sometimes - it feels forced or rare", score: 1 },
+                    { text: "Rarely - things feel heavy or serious most of the time", score: 0 }
+                ],
+                swot: "O"
+            },
+            {
+                category: "Opportunities",
+                categoryColor: "bg-blue-100 text-blue-700",
+                question: "Do your love languages match, or do you both make effort?",
+                options: [
+                    { text: "We understand each other and show love in ways the other needs", score: 3 },
+                    { text: "We are learning and trying", score: 2 },
+                    { text: "We often miss each other's signals", score: 1 },
+                    { text: "We rarely feel loved in the way we need", score: 0 }
+                ],
+                swot: "O"
+            },
+
+            // THREATS (4 questions)
+            {
+                category: "Threats",
+                categoryColor: "bg-red-100 text-red-700",
+                question: "Are there any recurring behaviors that make you feel small, anxious, or disrespected?",
+                options: [
+                    { text: "No, I feel consistently respected", score: 3 },
+                    { text: "A few minor ones I keep hoping will fade", score: 2 },
+                    { text: "Yes, some concerning patterns I downplay", score: 1 },
+                    { text: "Yes, big ones - control, disrespect, or dishonesty", score: 0 }
+                ],
+                swot: "T"
+            },
+            {
+                category: "Threats",
+                categoryColor: "bg-red-100 text-red-700",
+                question: "Does this relationship allow you to be your authentic self, or do you feel you have to shrink?",
+                options: [
+                    { text: "More - I feel free to be me", score: 3 },
+                    { text: "Mostly me, with a few areas I shrink", score: 2 },
+                    { text: "I often feel I have to dim my light", score: 1 },
+                    { text: "Less - I am losing myself to keep the peace", score: 0 }
+                ],
+                swot: "T"
+            },
+            {
+                category: "Threats",
+                categoryColor: "bg-red-100 text-red-700",
+                question: "Are there trust issues like jealousy, controlling behavior, or dishonesty?",
+                options: [
+                    { text: "No - we have healthy trust", score: 3 },
+                    { text: "Small insecurities, but we work through them", score: 2 },
+                    { text: "Yes - there are patterns that worry me", score: 1 },
+                    { text: "Yes - major trust issues that affect my peace", score: 0 }
+                ],
+                swot: "T"
+            },
+            {
+                category: "Threats",
+                categoryColor: "bg-red-100 text-red-700",
+                question: "Does he respect your independence, friends, and personal space?",
+                options: [
+                    { text: "Yes - he encourages my life outside the relationship", score: 3 },
+                    { text: "Mostly - though he sometimes gets clingy", score: 2 },
+                    { text: "Sometimes - he makes me feel guilty for time with others", score: 1 },
+                    { text: "No - he isolates me or resents my independence", score: 0 }
+                ],
+                swot: "T"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+        let userData = { nickname: '', age: '', consent: false };
+
+        function sanitizeForPDF(text) {
+            if (!text) return '';
+            return text
+                .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
+                .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+                .replace(/[^\x00-\x7F]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function startQuiz() {
+            const nickname = document.getElementById('nickname').value.trim();
+            const age = document.getElementById('age').value.trim();
+            const consent = document.getElementById('consent').checked;
+            const errorDiv = document.getElementById('validation-error');
+
+            if (!nickname || !age || !consent) {
+                errorDiv.classList.remove('hidden-view');
+                let msgs = [];
+                if (!nickname) msgs.push("Please enter your nickname");
+                if (!age) msgs.push("Please enter your age");
+                if (!consent) msgs.push("Please check the consent box to continue");
+                errorDiv.textContent = msgs.join(" - ");
+                return;
+            }
+
+            userData.nickname = nickname;
+            userData.age = age;
+            userData.consent = consent;
+
+            errorDiv.classList.add('hidden-view');
+            document.getElementById('disclaimer-view').classList.add('hidden-view');
+            document.getElementById('quiz-view').classList.remove('hidden-view');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('progress-text').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            const badge = document.getElementById('category-badge');
+            badge.textContent = q.category;
+            badge.className = `px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${q.categoryColor}`;
+            document.getElementById('question-text').textContent = q.question;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-3 md:p-4 rounded-xl border-2 border-slate-100 bg-white hover:border-pink-200 ${answers[currentQuestion] === idx ? 'selected' : ''}`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-4 h-4 rounded-full border-2 ${answers[currentQuestion] === idx ? 'border-pink-500 bg-pink-500' : 'border-slate-300'} flex items-center justify-center flex-shrink-0">
+                            ${answers[currentQuestion] === idx ? '<div class="w-1.5 h-1.5 bg-white rounded-full"></div>' : ''}
+                        </div>
+                        <span class="text-slate-700 font-medium text-sm">${opt.text}</span>
+                    </div>
+                `;
+                btn.onclick = () => selectOption(idx);
+                container.appendChild(btn);
+            });
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('prev-btn').style.opacity = currentQuestion === 0 ? '0.3' : '1';
+            updateNextButton();
+        }
+
+        function selectOption(idx) {
+            answers[currentQuestion] = idx;
+            renderQuestion();
+        }
+
+        function updateNextButton() {
+            const btn = document.getElementById('next-btn');
+            if (answers[currentQuestion] !== null) {
+                btn.disabled = false;
+                btn.className = 'bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold py-2.5 px-6 rounded-full text-sm shadow-lg hover:shadow-xl transition-all duration-300';
+                btn.textContent = currentQuestion === questions.length - 1 ? 'See My Result' : 'Next';
+            } else {
+                btn.disabled = true;
+                btn.className = 'bg-slate-200 text-slate-400 font-bold py-2.5 px-6 rounded-full text-sm transition-all duration-300 disabled:cursor-not-allowed';
+                btn.textContent = 'Next';
+            }
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === null) return;
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                document.getElementById('quiz-view').classList.add('hidden-view');
+                setTimeout(() => {
+                    document.getElementById('quiz-view').classList.remove('hidden-view');
+                    renderQuestion();
+                }, 50);
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                document.getElementById('quiz-view').classList.add('hidden-view');
+                setTimeout(() => {
+                    document.getElementById('quiz-view').classList.remove('hidden-view');
+                    renderQuestion();
+                }, 50);
+            }
+        }
+
+        let finalResultData = null;
+
+        function showResults() {
+            document.getElementById('quiz-view').classList.add('hidden-view');
+            document.getElementById('result-view').classList.remove('hidden-view');
+
+            let totalScore = 0;
+            let sScore = 0, wScore = 0, oScore = 0, tScore = 0;
+            questions.forEach((q, idx) => {
+                const score = q.options[answers[idx]].score;
+                totalScore += score;
+                if (q.swot === 'S') sScore += score;
+                if (q.swot === 'W') wScore += score;
+                if (q.swot === 'O') oScore += score;
+                if (q.swot === 'T') tScore += score;
+            });
+
+            const maxScore = 48;
+            const percentage = (totalScore / maxScore) * 100;
+
+            document.getElementById('score-display').textContent = `${totalScore} / ${maxScore}`;
+            setTimeout(() => {
+                document.getElementById('score-bar').style.width = `${percentage}%`;
+            }, 300);
+
+            let title, subtitle, emoji, description, barColor;
+            let swotSummary = { s: '', w: '', o: '', t: '' };
+
+            if (totalScore >= 36) {
+                title = "He Sounds Like a Keeper";
+                subtitle = "Strengths clearly outweigh the struggles";
+                emoji = "💕";
+                description = "Your relationship has strong foundations - genuine care, growth potential, and mutual respect. That does not mean it is perfect, but it is worth nurturing. Keep communicating, keep choosing each other, and do not take the good stuff for granted.";
+                barColor = "bg-gradient-to-r from-green-400 to-emerald-500";
+                swotSummary.s = "Deep connection, consistent support, and shared joy.";
+                swotSummary.w = "Normal human flaws - manageable with communication.";
+                swotSummary.o = "Strong potential for long-term growth and partnership.";
+                swotSummary.t = "Low risk - mostly minor annoyances, not real threats.";
+            } else if (totalScore >= 20) {
+                title = "It is Complicated (But Workable)";
+                subtitle = "There is potential, but it needs honest attention";
+                emoji = "🤔";
+                description = "You are in the grey zone - and that is okay. There are real strengths here, but also patterns that need addressing. This is not a 'leave' signal, but it is a 'have a real conversation' signal. Set boundaries, voice your needs clearly, and see if he meets you halfway.";
+                barColor = "bg-gradient-to-r from-yellow-400 to-orange-400";
+                swotSummary.s = "Some genuine care and good moments worth protecting.";
+                swotSummary.w = "Recurring friction points that have not been resolved.";
+                swotSummary.o = "Room to grow - IF both of you commit to the work.";
+                swotSummary.t = "Some warning signs to watch closely, do not ignore them.";
+            } else {
+                title = "Your Gut Already Knows";
+                subtitle = "It might be time to choose yourself";
+                emoji = "💔";
+                description = "I know this one is hard to read. But your answers paint a picture of a relationship that drains more than it fills. You deserve love that feels safe, consistent, and free. Leaving is not failure - it is self-respect. You are worthy of someone who makes staying an easy choice.";
+                barColor = "bg-gradient-to-r from-pink-400 to-rose-500";
+                swotSummary.s = "Few bright spots - hold onto what you learned from them.";
+                swotSummary.w = "Significant, persistent issues that are not improving.";
+                swotSummary.o = "Limited growth potential unless drastic change happens.";
+                swotSummary.t = "Serious red flags that threaten your peace and self-worth.";
+            }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-subtitle').textContent = subtitle;
+            document.getElementById('score-bar').className = `h-2.5 rounded-full transition-all duration-1000 ease-out ${barColor}`;
+            document.getElementById('score-description').textContent = description;
+            document.getElementById('swot-s').textContent = swotSummary.s;
+            document.getElementById('swot-w').textContent = swotSummary.w;
+            document.getElementById('swot-o').textContent = swotSummary.o;
+            document.getElementById('swot-t').textContent = swotSummary.t;
+
+            finalResultData = {
+                totalScore, maxScore, percentage, title, subtitle, description,
+                swotSummary
+            };
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 20;
+            const maxWidth = pageWidth - (margin * 2);
+            let y = 20;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(22);
+            doc.setTextColor(219, 39, 119);
+            doc.text("Boyfriend Or Bye?", pageWidth / 2, y, { align: "center" });
+            y += 8;
+            doc.setFontSize(12);
+            doc.setTextColor(107, 33, 168);
+            doc.text("A SWOT Analysis for Your Heart", pageWidth / 2, y, { align: "center" });
+            y += 15;
+
+            doc.setDrawColor(236, 72, 153);
+            doc.setLineWidth(0.5);
+            doc.line(margin, y, pageWidth - margin, y);
+            y += 15;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.setTextColor(30, 41, 59);
+            doc.text("Your Details", margin, y);
+            y += 8;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.setTextColor(71, 85, 105);
+            doc.text(`Nickname: ${sanitizeForPDF(userData.nickname)}`, margin, y);
+            y += 7;
+            doc.text(`Age: ${sanitizeForPDF(userData.age)}`, margin, y);
+            y += 7;
+            doc.text(`Consent: ${userData.consent ? "Yes - I understand this is for reflection and fun only." : "No"}`, margin, y);
+            y += 7;
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, margin, y);
+            y += 15;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.setTextColor(30, 41, 59);
+            doc.text("Your Reflections", margin, y);
+            y += 10;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(51, 65, 85);
+
+            questions.forEach((q, idx) => {
+                if (y > 260) { doc.addPage(); y = 20; }
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9);
+                let catColor = [16, 185, 129];
+                if (q.swot === 'W') catColor = [249, 115, 22];
+                if (q.swot === 'O') catColor = [59, 130, 246];
+                if (q.swot === 'T') catColor = [239, 68, 68];
+                doc.setTextColor(...catColor);
+                doc.text(`[${q.category.toUpperCase()}]`, margin, y);
+
+                doc.setTextColor(30, 41, 59);
+                doc.setFontSize(11);
+                const qText = sanitizeForPDF(`Q${idx + 1}: ${q.question}`);
+                const qLines = doc.splitTextToSize(qText, maxWidth);
+                doc.text(qLines, margin, y + 5);
+                y += 5 + (qLines.length * 5);
+
+                const answerText = sanitizeForPDF(q.options[answers[idx]].text);
+                doc.setTextColor(107, 114, 128);
+                doc.setFontSize(10);
+                doc.setFont("helvetica", "italic");
+                const aLines = doc.splitTextToSize(`Your answer: "${answerText}"`, maxWidth);
+                doc.text(aLines, margin + 5, y);
+                y += aLines.length * 5 + 8;
+            });
+
+            if (y > 220) { doc.addPage(); y = 20; }
+            y += 10;
+
+            doc.setDrawColor(236, 72, 153);
+            doc.line(margin, y, pageWidth - margin, y);
+            y += 15;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.setTextColor(219, 39, 119);
+            doc.text("Your Result", margin, y);
+            y += 10;
+
+            doc.setFontSize(12);
+            doc.setTextColor(30, 41, 59);
+            doc.text(sanitizeForPDF(finalResultData.title), margin, y);
+            y += 7;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(71, 85, 105);
+            doc.text(sanitizeForPDF(finalResultData.subtitle), margin, y);
+            y += 10;
+
+            doc.setFont("helvetica", "bold");
+            doc.text(`Heart Score: ${finalResultData.totalScore} / ${finalResultData.maxScore}`, margin, y);
+            y += 10;
+
+            doc.setFont("helvetica", "normal");
+            const descLines = doc.splitTextToSize(sanitizeForPDF(finalResultData.description), maxWidth);
+            doc.text(descLines, margin, y);
+            y += descLines.length * 5 + 10;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(12);
+            doc.setTextColor(30, 41, 59);
+            doc.text("SWOT Summary", margin, y);
+            y += 8;
+
+            doc.setFontSize(10);
+            const swotItems = [
+                { label: "Strengths:", color: [16, 185, 129], text: finalResultData.swotSummary.s },
+                { label: "Weaknesses:", color: [249, 115, 22], text: finalResultData.swotSummary.w },
+                { label: "Opportunities:", color: [59, 130, 246], text: finalResultData.swotSummary.o },
+                { label: "Threats:", color: [239, 68, 68], text: finalResultData.swotSummary.t }
+            ];
+
+            swotItems.forEach(item => {
+                if (y > 270) { doc.addPage(); y = 20; }
+                doc.setTextColor(...item.color);
+                doc.setFont("helvetica", "bold");
+                doc.text(item.label, margin, y);
+                doc.setTextColor(71, 85, 105);
+                doc.setFont("helvetica", "normal");
+                const swotLines = doc.splitTextToSize(sanitizeForPDF(item.text), maxWidth - 30);
+                doc.text(swotLines, margin + 30, y);
+                y += swotLines.length * 5 + 5;
+            });
+
+            if (y > 260) { doc.addPage(); y = 20; }
+            y += 10;
+            doc.setDrawColor(203, 213, 225);
+            doc.line(margin, y, pageWidth - margin, y);
+            y += 10;
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(8);
+            doc.setTextColor(148, 163, 184);
+            const footerText = "Remember: This quiz is for fun and reflection. The real answer lives in your heart. No quiz result overrides your intuition. The choice is always yours.";
+            const footerLines = doc.splitTextToSize(footerText, maxWidth);
+            doc.text(footerLines, pageWidth / 2, y + (footerLines.length * 4), { align: "center" });
+
+            doc.save(`BoyfriendOrBye_${sanitizeForPDF(userData.nickname)}.pdf`);
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            document.getElementById('result-view').classList.add('hidden-view');
+            setTimeout(() => {
+                document.getElementById('quiz-view').classList.remove('hidden-view');
+                document.getElementById('score-bar').style.width = '0%';
+                renderQuestion();
+            }, 50);
+        }
+
+        function closeQuiz() {
+            document.getElementById('result-view').classList.add('hidden-view');
+            setTimeout(() => {
+                document.getElementById('disclaimer-view').classList.remove('hidden-view');
+            }, 50);
+        }
+    </script>
+</body>
+</html>
+
